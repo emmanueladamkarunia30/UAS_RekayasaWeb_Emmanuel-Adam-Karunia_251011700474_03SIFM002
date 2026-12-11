@@ -1,0 +1,5 @@
+<IfModule mod_rewrite.c>
+    # Agar project bisa dibuka lewat http://localhost/pkbm-glolenka (XAMPP/WAMP) tanpa mengetik /public
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
