@@ -19,6 +19,7 @@ class Event extends Model
         return ['tanggal' => 'date'];
     }
 
+    /** Daftar bawaan cabang (dipakai seeder). Daftar sebenarnya ada di tabel cabangs. */
     public const CABANG = [
         'Basket', 'Biliard', 'Bulutangkis', 'Futsal', 'Lari',
         'Padel', 'Sepak Bola', 'Tenis Meja', 'Tenis', 'Voli',
@@ -38,11 +39,32 @@ class Event extends Model
         'Voli' => 'voli.jpeg',
     ];
 
-    /** URL gambar: hasil upload (uploads/...), gambar bawaan (imags/...), atau logo */
+    protected static ?array $gambarCabang = null;
+
+    /** peta nama cabang => path gambar (dari tabel cabangs), disimpan agar tidak query berulang */
+    protected static function petaGambarCabang(): array
+    {
+        if (self::$gambarCabang === null) {
+            try {
+                self::$gambarCabang = Cabang::pluck('gambar', 'nama')->all();
+            } catch (\Throwable $e) {
+                self::$gambarCabang = [];
+            }
+        }
+
+        return self::$gambarCabang;
+    }
+
+    /** URL gambar: upload event, gambar cabang, gambar bawaan, atau logo */
     public function getGambarUrlAttribute(): string
     {
         if ($this->gambar && file_exists(public_path($this->gambar))) {
             return asset($this->gambar);
+        }
+
+        $gambarCabang = self::petaGambarCabang()[$this->cabang_olahraga] ?? null;
+        if ($gambarCabang && file_exists(public_path($gambarCabang))) {
+            return asset($gambarCabang);
         }
 
         return asset('imags/' . (self::GAMBAR_CABANG[$this->cabang_olahraga] ?? 'logo-sport-event.jpeg'));

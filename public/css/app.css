@@ -58,3 +58,9 @@ a{color:var(--se-primary)}
 .stat-card{border-radius:14px;padding:20px;color:#fff}
 .stat-card strong{font-size:2rem;display:block;line-height:1.1}
 .login-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,rgba(10,37,64,.88),rgba(11,94,215,.75)),url('../imags/lari.jpeg') center/cover}
+
+/* navbar: 8 menu tetap muat menyamping di layar laptop */
+@media (min-width: 992px) and (max-width: 1399px) {
+    .navbar .nav-link { padding-left: .55rem; padding-right: .55rem; font-size: .92rem; }
+    .navbar .navbar-brand span { font-size: 1.05rem; }
+}

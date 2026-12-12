@@ -30,11 +30,11 @@
 <section class="container py-5">
     <h2 class="h3 section-title mb-4">Cabang Olahraga</h2>
     <div class="row g-3">
-        @foreach ($cabang as $nama => $file)
+        @foreach ($cabang as $c)
             <div class="col-6 col-md-4 col-lg-3">
-                <a href="{{ route('events', ['cabang' => $nama]) }}" class="cabang-card">
-                    <img src="{{ asset('imags/' . $file) }}" alt="{{ $nama }}">
-                    <span>{{ $nama }}</span>
+                <a href="{{ route('events', ['cabang' => $c->nama]) }}" class="cabang-card">
+                    <img src="{{ $c->gambar_url }}" alt="{{ $c->nama }}">
+                    <span>{{ $c->nama }}</span>
                 </a>
             </div>
         @endforeach

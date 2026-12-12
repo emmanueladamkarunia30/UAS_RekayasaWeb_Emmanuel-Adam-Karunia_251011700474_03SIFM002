@@ -26,7 +26,7 @@
             <label class="form-label fw-semibold" for="cabang_olahraga">Cabang Olahraga <span class="text-danger">*</span></label>
             <select id="cabang_olahraga" name="cabang_olahraga" class="form-select @error('cabang_olahraga') is-invalid @enderror">
                 <option value="">-- Pilih --</option>
-                @foreach (\App\Models\Event::CABANG as $opsi)
+                @foreach ($cabangList as $opsi)
                     <option value="{{ $opsi }}" @selected(old('cabang_olahraga', $event->cabang_olahraga) === $opsi)>{{ $opsi }}</option>
                 @endforeach
             </select>

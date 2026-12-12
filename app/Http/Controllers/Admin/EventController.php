@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cabang;
 use App\Models\Event;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class EventController extends Controller
             'tanggal' => 'required|date',
             'tempat' => 'required|string|max:150',
             'penanggung_jawab' => 'required|string|max:100',
-            'cabang_olahraga' => ['required', Rule::in(Event::CABANG)],
+            'cabang_olahraga' => ['required', Rule::in(Cabang::pluck('nama')->all())],
             'deskripsi' => 'nullable|string|max:2000',
             'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
@@ -66,7 +67,10 @@ class EventController extends Controller
 
     public function create()
     {
-        return view('admin.events.form', ['event' => new Event(['tanggal' => now()])]);
+        return view('admin.events.form', [
+            'event' => new Event(['tanggal' => now()]),
+            'cabangList' => Cabang::orderBy('nama')->pluck('nama'),
+        ]);
     }
 
     public function store(Request $request)
@@ -86,7 +90,10 @@ class EventController extends Controller
 
     public function edit(Event $event)
     {
-        return view('admin.events.form', compact('event'));
+        return view('admin.events.form', [
+            'event' => $event,
+            'cabangList' => Cabang::orderBy('nama')->pluck('nama'),
+        ]);
     }
 
     public function update(Request $request, Event $event)

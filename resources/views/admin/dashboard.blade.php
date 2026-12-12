@@ -4,10 +4,15 @@
 @section('heading', 'DASHBOARD')
 
 @section('content')
-<div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="stat-card" style="background:#0b5ed7"><strong>{{ $total }}</strong>Total Event</div></div>
-    <div class="col-md-4"><div class="stat-card" style="background:#16a34a"><strong>{{ $mendatang }}</strong>Event Mendatang</div></div>
-    <div class="col-md-4"><div class="stat-card" style="background:#f97316"><strong>{{ $selesai }}</strong>Event Selesai</div></div>
+@php $warna = ['#0b5ed7', '#16a34a', '#f97316', '#7c3aed', '#0891b2']; @endphp
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+    @foreach ($jumlah as $label => $angka)
+        <div class="col">
+            <div class="stat-card" style="background:{{ $warna[$loop->index % count($warna)] }}">
+                <strong>{{ $angka }}</strong>{{ $label }}
+            </div>
+        </div>
+    @endforeach
 </div>
 
 <div class="card-se p-3">

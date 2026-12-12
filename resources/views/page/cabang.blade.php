@@ -12,18 +12,23 @@
 
 <section class="container py-5">
     <div class="row g-4">
-        @foreach ($daftar as $nama => $file)
+        @forelse ($daftar as $c)
             <div class="col-sm-6 col-lg-4">
                 <div class="event-card">
-                    <img src="{{ asset('imags/' . $file) }}" alt="{{ $nama }}">
+                    <img src="{{ $c->gambar_url }}" alt="{{ $c->nama }}">
                     <div class="body">
-                        <h2 class="h5 fw-bold">{{ $nama }}</h2>
-                        <p class="small text-muted-se">{{ $jumlah[$nama] ?? 0 }} event terdaftar</p>
-                        <a href="{{ route('events', ['cabang' => $nama]) }}" class="btn btn-sm btn-outline-se mt-auto align-self-start">Lihat Event</a>
+                        <h2 class="h5 fw-bold">{{ $c->nama }}</h2>
+                        @if ($c->deskripsi)
+                            <p class="small text-muted-se mb-1">{{ $c->deskripsi }}</p>
+                        @endif
+                        <p class="small text-muted-se">{{ $jumlah[$c->nama] ?? 0 }} event terdaftar</p>
+                        <a href="{{ route('events', ['cabang' => $c->nama]) }}" class="btn btn-sm btn-outline-se mt-auto align-self-start">Lihat Event</a>
                     </div>
                 </div>
             </div>
-        @endforeach
+        @empty
+            <div class="col-12"><div class="alert alert-light border text-center">Belum ada cabang olahraga.</div></div>
+        @endforelse
     </div>
 </section>
 @endsection

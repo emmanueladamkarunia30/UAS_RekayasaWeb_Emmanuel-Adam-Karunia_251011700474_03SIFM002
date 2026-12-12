@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Berita;
+use App\Models\Cabang;
 use App\Models\Event;
+use App\Models\Galeri;
+use App\Models\Profil;
 use Illuminate\Http\Request;
 
 class PageController extends Controller
@@ -14,22 +18,27 @@ class PageController extends Controller
 
         $stat = [
             'event' => Event::count(),
-            'cabang' => Event::whereNotNull('cabang_olahraga')->distinct()->count('cabang_olahraga'),
+            'cabang' => Cabang::count(),
             'tempat' => Event::distinct()->count('tempat'),
         ];
 
         return view('page.home', [
             'akanDatang' => $akanDatang,
             'stat' => $stat,
-            'cabang' => Event::GAMBAR_CABANG,
+            'cabang' => Cabang::orderBy('nama')->get(),
         ]);
     }
 
     public function profil()
     {
+        $profil = Profil::first() ?? new Profil();
+        $misi = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $profil->misi))));
+
         return view('page.profil', [
+            'profil' => $profil,
+            'misi' => $misi,
             'total' => Event::count(),
-            'cabang' => Event::whereNotNull('cabang_olahraga')->distinct()->count('cabang_olahraga'),
+            'jumlahCabang' => Cabang::count(),
         ]);
     }
 
@@ -38,7 +47,7 @@ class PageController extends Controller
         $jumlah = Event::selectRaw('cabang_olahraga, COUNT(*) as total')
             ->groupBy('cabang_olahraga')->pluck('total', 'cabang_olahraga');
 
-        return view('page.cabang', ['daftar' => Event::GAMBAR_CABANG, 'jumlah' => $jumlah]);
+        return view('page.cabang', ['daftar' => Cabang::orderBy('nama')->get(), 'jumlah' => $jumlah]);
     }
 
     public function jadwal()
@@ -49,13 +58,36 @@ class PageController extends Controller
         return view('page.jadwal', compact('perBulan'));
     }
 
+    public function berita()
+    {
+        $berita = Berita::where('status', 'terbit')->orderByDesc('tanggal')->paginate(6);
+
+        return view('page.berita', compact('berita'));
+    }
+
+    public function beritaShow(Berita $berita)
+    {
+        // draft hanya boleh dilihat oleh admin yang sudah login
+        if ($berita->status !== 'terbit' && ! auth()->check()) {
+            abort(404);
+        }
+
+        $lain = Berita::where('status', 'terbit')->where('id', '!=', $berita->id)->orderByDesc('tanggal')->take(3)->get();
+
+        return view('page.berita-detail', compact('berita', 'lain'));
+    }
+
     public function galeri(Request $request)
     {
         $galeri = Event::query()
             ->when($request->filled('cabang'), fn ($q) => $q->where('cabang_olahraga', $request->cabang))
             ->orderBy('tanggal')->get();
 
-        return view('page.galeri', ['galeri' => $galeri, 'cabang' => Event::CABANG]);
+        return view('page.galeri', [
+            'galeri' => $galeri,
+            'dokumentasi' => $request->filled('cabang') ? collect() : Galeri::latest('id')->get(),
+            'cabang' => Cabang::orderBy('nama')->pluck('nama'),
+        ]);
     }
 
     public function events(Request $request)
@@ -72,7 +104,7 @@ class PageController extends Controller
             ->paginate(9)
             ->withQueryString();
 
-        return view('page.events', ['events' => $events, 'cabang' => Event::CABANG]);
+        return view('page.events', ['events' => $events, 'cabang' => Cabang::orderBy('nama')->pluck('nama')]);
     }
 
     public function eventShow(Event $event)

@@ -20,6 +20,11 @@
         <div class="label">Menu</div>
         <a href="{{ route('admin.dashboard') }}" class="item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">Dashboard</a>
         <a href="{{ route('admin.events.index') }}" class="item {{ request()->routeIs('admin.events.*') ? 'active' : '' }}">Data Event</a>
+        <a href="{{ route('admin.profil.edit') }}" class="item {{ request()->routeIs('admin.profil.*') ? 'active' : '' }}">Profil</a>
+        <a href="{{ route('admin.cabang.index') }}" class="item {{ request()->routeIs('admin.cabang.*') ? 'active' : '' }}">Cabang Olahraga</a>
+        <a href="{{ route('admin.berita.index') }}" class="item {{ request()->routeIs('admin.berita.*') ? 'active' : '' }}">Berita</a>
+        <a href="{{ route('admin.galeri.index') }}" class="item {{ request()->routeIs('admin.galeri.*') ? 'active' : '' }}">Galeri</a>
+        <a href="{{ route('admin.users.index') }}" class="item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">User</a>
         <div class="label">Lainnya</div>
         <a href="{{ route('home') }}" target="_blank" class="item">Lihat Website</a>
         <form action="{{ route('logout') }}" method="POST">
